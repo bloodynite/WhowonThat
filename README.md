@@ -4,6 +4,9 @@
 
 # Who Won That
 
+> **This is a fork** of [Monratis/WhowonThat](https://github.com/Monratis/WhowonThat) with extra changes.
+> The official addon lives in the original repository.
+
 Turns the flood of group loot roll lines into **a live roll window**: who rolled what, the numbers spinning in, and who won.
 
 Made for **WoW Forever** (Midnight engine, Interface `16001`). No other addon needed.
@@ -52,3 +55,11 @@ Made for **WoW Forever** (Midnight engine, Interface `16001`). No other addon ne
 ## License
 
 [MIT](LICENSE)
+
+## What this fork changes
+
+- **Roll window**: when the game decides the roll, the board settles at once. Every number is shown, the list is already in its final order (Need first, then the higher number), and the winner is named in the same frame. The celebration and how long the board stays on screen are unchanged.
+- **Roll buttons**: one item is two rows, the icon and its name on top and Need / Greed / Pass in equal columns below. The row is tinted with the item's quality colour, epic and legendary items get rays and sparkles behind the icon, and the resize grip is gone.
+- **Loot toast**: movable from the layout editors.
+- **Skin fix**: the roll buttons' own textures (tint, countdown bar, rays, sparkles) are no longer faded by EllesmereUI's restrip.
+- **`/wwt demo`**: plays the buttons bar too, and takes a quality (`/wwt demo epic`).
