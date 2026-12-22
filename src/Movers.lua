@@ -100,7 +100,7 @@ local MOVABLES = {
                 PlaceLootToast(f)
             end
         end,
-        default = { point = "BOTTOM", x = 0, y = 220 }, -- where the toast sits without the game's AlertFrame
+        default = { point = "BOTTOM", x = 0, y = 220 },
     },
 }
 

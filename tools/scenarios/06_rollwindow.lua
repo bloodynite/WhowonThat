@@ -42,7 +42,7 @@ return {
         t.lacks(screen, "55") -- Greed does not count once someone needs
     end },
 
-    { "a roll in progress is shown live, the winner only after the numbers landed", function(w, t)
+    { "a roll in progress is shown live, the winner as soon as the game decides", function(w, t)
         local me = group(w)
         w:encounter(100, "Hogger")
         local d = w:drop(100, item(25, "Worn Shortsword"))
@@ -52,9 +52,10 @@ return {
         t.has(World.screen(me), "Brakk")
         d:roll("Seluna", "need", 80):roll("Monra", "greed", 12)
         w:advance(0.3)
+        t.lacks(World.screen(me), "Seluna wins!")
         d:finish("Seluna")
         w:advance(0.3)
-        t.lacks(World.screen(me), "Seluna wins!") -- still spinning
+        t.has(World.screen(me), "Seluna wins!")
         w:advance(4)
         t.has(World.screen(me), "Seluna wins!")
     end },

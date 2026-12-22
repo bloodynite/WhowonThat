@@ -21,19 +21,19 @@ local Anim, RollFX, Theme = ns.Anim, ns.RollFX, ns.Theme
 local ART, Gradient, PlainNumber, StyleItemBorder = ns.ART, ns.Gradient, ns.PlainNumber, ns.StyleItemBorder
 local TrySetFile, UsableName, ItemLabel, UpgradeMarker = ns.TrySetFile, ns.UsableName, ns.ItemLabel, ns.UpgradeMarker
 
-local SLOT = 44                 -- row A: the item's icon
-local SLOT_X, SLOT_Y = 12, 12   -- where it sits: its glow needs room on every side
-local BTN = 28                  -- row B: the roll buttons, smaller than the icon
-local HEAD_H = 68               -- row A: the icon and the item's name
-local BAR_TOP, BAR_H = HEAD_H, 4 -- the countdown bar, under the head and across the row
-local BTN_TOP = HEAD_H + BAR_H + 4 -- row B: the roll buttons, in columns
-local ROW_H, ROW_GAP = BTN_TOP + BTN + 2, 4 -- one item is two rows: the head and the buttons
-local COL_PAD = 6               -- side room of the button columns
+local SLOT = 44
+local SLOT_X, SLOT_Y = 12, 12
+local BTN = 28
+local HEAD_H = 68
+local BAR_TOP, BAR_H = HEAD_H, 4
+local BTN_TOP = HEAD_H + BAR_H + 4
+local ROW_H, ROW_GAP = BTN_TOP + BTN + 2, 4
+local COL_PAD = 6
 local MAX_ROWS = 8
 local MORE_H = 20               -- the band above the rows that shows how many rolls wait for a free row
 local LIFT = 30                 -- pixels above the game's own roll popup spot (clear of what sits right under it)
 local PROMPT_W = 400            -- wider than the game's 277 pixel roll popup: easy to see and to hit
-local MIN_W, MAX_W = 300, 800   -- the width the window takes (a saved one is kept, clamped to this range)
+local MIN_W, MAX_W = 300, 800
 local PREVIEW_H = 2 * ROW_H + ROW_GAP -- the stand-in shown in a layout editor: two rows
 local CHOSEN_HOLD = 0.9         -- seconds a row stays after you chose, showing your choice
 local TOAST_W, TOAST_H, TOAST_ICON = 290, 60, 40
@@ -54,7 +54,6 @@ local BUTTONS = {
         kind = "need", artY = 2 },
 }
 
--- The width the window takes: the one saved while it could still be dragged, or the default.
 local function SavedWidth()
     local w = ns.db and ns.db.rollBtnWidth
     if type(w) == "number" then
@@ -300,8 +299,6 @@ local function MakeRow(parent)
     local row = CreateFrame("Frame", nil, parent or prompt, TEMPLATE)
     row:SetHeight(ROW_H)
     Theme.Panel(row)
-    -- A skin fades every texture of a frame it registered (EllesmereUI's restrip runs on each loot open, and on mail
-    -- and calendar updates). Ours live on a child frame, which is not a region of the row, so they stay visible.
     row.fx = CreateFrame("Frame", nil, row)
     row.fx:SetAllPoints(row)
     row.wash = row.fx:CreateTexture(nil, "BACKGROUND", nil, 2)
@@ -343,14 +340,13 @@ local function MakeRow(parent)
     row.name:SetWordWrap(false)
     row.name:SetJustifyH("LEFT")
     row.name:SetPoint("LEFT", row.slot, "RIGHT", 10, 0)
-    -- the auction house value, on the name's line at its right end (with a price addon that knows the item)
     row.value = row.fx:CreateFontString(nil, "OVERLAY")
     Theme.SetFont(row.value, 13, true)
     row.value:SetWordWrap(false)
     row.value:SetJustifyH("RIGHT")
     row.chosen = row.fx:CreateFontString(nil, "OVERLAY")
     Theme.SetFont(row.chosen, 14)
-    row.chosen:SetPoint("CENTER", row, "TOP", 0, -(BTN_TOP + BTN / 2)) -- where the buttons were
+    row.chosen:SetPoint("CENTER", row, "TOP", 0, -(BTN_TOP + BTN / 2))
     row.barBg = row.fx:CreateTexture(nil, "ARTWORK")
     row.barBg:SetHeight(BAR_H)
     row.barBg:SetPoint("TOPLEFT", row, "TOPLEFT", 5, -BAR_TOP)
@@ -359,16 +355,14 @@ local function MakeRow(parent)
     row.bar = row.fx:CreateTexture(nil, "ARTWORK", nil, 1)
     row.bar:SetHeight(BAR_H)
     row.bar:SetPoint("LEFT", row.barBg, "LEFT")
-    row.edge = RollFX.NewEdge(row.fx) -- a thin edge in the item's colour, as the roll window's
-    row.motes = RollFX.NewEmitter(row.fx, 12) -- the sparkles around the icon
-    row.rays = RollFX.NewRays(row.fx, row.slot, SLOT * 1.6) -- the rays behind it, as the roll window's
+    row.edge = RollFX.NewEdge(row.fx)
+    row.motes = RollFX.NewEmitter(row.fx, 12)
+    row.rays = RollFX.NewRays(row.fx, row.slot, SLOT * 1.6)
     row.fadeIn = Anim.MakePop(row, 1, 0.16)
     row.chosenPop = Anim.MakePop(row.chosen, 1.3, 0.22)
     return row
 end
 
--- The room the value text gets: a third of the row's width, which follows the window's. A sample row of the setup
--- guide brings its own width: it is a picture of a row, not a row of the roll buttons window.
 local function ValueRoom(e)
     local w = e.sampleWidth or (prompt and prompt:GetWidth() or nil)
     if not PlainNumber(w) or w < MIN_W then
@@ -387,8 +381,6 @@ local function Fill(e)
     e.bop = info[5] == true
     row.slot.rollID, row.slot.link = not e.demo and e.id or nil, e.link -- a demo row's tooltip comes from its link
     TrySetFile(row.slot.icon, info[1] or ns.ItemTexture(e.link))
-    -- no quality frame on the icon here: it read as a bright ring over the wash. A dark edge keeps the icon apart
-    -- from the row's colour instead.
     row.slot.border:SetColorTexture(0, 0, 0, 0.55)
     local count = PlainNumber(info[3]) and info[3] > 1 and (" x" .. info[3]) or ""
     local wish = ns.Wishlist.Marker(e.link)
@@ -407,8 +399,6 @@ local function Fill(e)
     else
         row.value:SetText(extraTag or "")
     end
-    -- the item's colour over the whole row (every quality shows: the floor keeps a grey or green item visible), the
-    -- rays and sparkles behind its icon (epic and legendary only) and a thin edge
     row.wash:SetColorTexture(look.r, look.g, look.b, 0.10 + look.tier.wash * 0.6)
     row.sparkle = look.quality >= 4 and look or nil
     RollFX.ShowEdge(row.edge, true, look.fr, look.fg, look.fb, 0.2 + look.tier.wash * 1.4)
@@ -422,17 +412,13 @@ local function Fill(e)
         SetCount(b, nil)
         local show = not e.chosenAt and (usable or def.type ~= 3) -- no Disenchant button when nobody can
         b:SetShown(show)
-        b.showIt = show -- the column layout asks this, not IsShown(): a row inside a hidden window reports false
+        b.showIt = show
         b:SetAlpha(usable and 1 or 0.3)
         local normal = b.GetNormalTexture and b:GetNormalTexture()
         if normal and normal.SetDesaturated then
             normal:SetDesaturated(not usable)
         end
     end
-    -- Row B: the shown buttons stand in equal columns across the row, Need first and Pass last (BUTTONS is right
-    -- to left, the order of the game's own frame, so it is walked backwards).
-    -- The window's width is the one to lay out for: a row's own width follows its anchors a frame later, so a row
-    -- that was just resized can still report the old width and the last button would land outside the window.
     local w = e.sampleWidth or (prompt and prompt:GetWidth() or nil)
     if not PlainNumber(w) or w < 1 then
         w = row:GetWidth()
@@ -452,15 +438,13 @@ local function Fill(e)
         b:ClearAllPoints()
         b:SetPoint("TOP", row, "TOPLEFT", COL_PAD + (i - 0.5) * colW, -BTN_TOP)
     end
-    -- Row A: the name runs from the icon to the value, the value ends at the row's right edge. Both are anchored
-    -- to the icon, so they share its line whatever the width.
     local rightOfIcon = w - SLOT_X - SLOT - 8
     row.value:ClearAllPoints()
     row.value:SetPoint("RIGHT", row.slot, "RIGHT", rightOfIcon, 0)
     row.name:ClearAllPoints()
     row.name:SetPoint("LEFT", row.slot, "RIGHT", 10, 0)
     if row.value:GetText() ~= "" then
-        row.name:SetPoint("RIGHT", row.value, "LEFT", -8, 0) -- a long name is cut before the value
+        row.name:SetPoint("RIGHT", row.value, "LEFT", -8, 0)
     else
         row.name:SetPoint("RIGHT", row.slot, "RIGHT", rightOfIcon, 0)
     end
@@ -471,7 +455,7 @@ end
 -- arrow, an auto roll's countdown). Its buttons do nothing. row:Sample(link, autoKind, seconds, upgrade) fills it.
 local function SampleRow(parent)
     local row = MakeRow(parent)
-    row:SetWidth(PROMPT_W) -- the guide's own box is narrower than the widest roll buttons window
+    row:SetWidth(PROMPT_W)
     row:SetHeight(ROW_H)
     row.slot:EnableMouse(false)
     for _, b in ipairs(row.buttons) do
@@ -754,7 +738,6 @@ local function PromptTick(_, elapsed)
             end
         end
     end
-    -- sparkles around the icon of an epic or legendary item (the same emitter the roll window uses)
     local dt = elapsed or 0.016
     for _, e in ipairs(entries) do
         local row = e.row
@@ -933,8 +916,6 @@ end
 -- Made-up rolls (negative ids, never a real roll's): the game knows nothing of them, so their time, item info and
 -- picks are the entry's own and nothing is ever sent to the game.
 local DEMO_TIME = 14
--- Made-up items (the sample items of the roll window's demo): every demo row takes a different one at random, so
--- the bar is not always the same two items.
 local DEMO_ITEMS = {
     "|cff9d9d9d|Hitem:4865::::::::::::::|h[Ruined Pelt]|h|r",
     "|cffffffff|Hitem:2589::::::::::::::|h[Linen Cloth]|h|r",
@@ -952,7 +933,6 @@ local DEMO_WORDS = { poor = 0, grey = 0, gray = 0, common = 1, white = 1, uncomm
     epic = 4, purple = 4, legendary = 5, orange = 5 }
 
 -- Shows the demo rows where the real ones would appear. False when our buttons are not used on this client.
--- `args` may name a quality ("/wwt demo epic"): the first row shows that item, the others stay random.
 local function Demo(args)
     if not (ButtonsOn() and EnsurePrompt()) then
         return false
@@ -1129,8 +1109,7 @@ local function BuildToast()
     return f
 end
 
--- where the player put it in a layout editor, or else where the game's own alerts appear (so a moved AlertFrame
--- moves the toast too)
+-- where the game's own alerts appear (so a moved AlertFrame moves the toast too)
 local function PlaceToast(f)
     f:ClearAllPoints()
     local saved = ns.db and ns.db.toastPos
@@ -1147,7 +1126,6 @@ local function PlaceToast(f)
     end
 end
 
--- ===== position (layout editors: Movers.lua) =====
 local function StoreToastPos(point, relPoint, x, y)
     if not ns.db or type(point) ~= "string" or not PlainNumber(x) or not PlainNumber(y) then
         return
@@ -1167,7 +1145,6 @@ local function ClearToastPos()
     end
 end
 
--- The frame the editors move; nil while our toast is off.
 local function EnsureToast()
     if not ToastOn() then
         return nil
@@ -1176,13 +1153,12 @@ local function EnsureToast()
     return toast
 end
 
--- While a layout editor is open the toast stands in as a sample, so there is something to grab.
 local function ToastPreview(on)
     toast = toast or BuildToast()
     local f = toast
     if on then
         if f.look and f:IsShown() then
-            return -- a real toast is playing: leave it alone
+            return
         end
         local link = DEMO_ITEMS[5] or DEMO_ITEMS[1]
         local look = RollFX.Look(link)
@@ -1519,8 +1495,8 @@ ns.EnsureRollButtons, ns.RollButtonsPreview, ns.PlaceRollButtons = EnsurePrompt,
 end
 ns.StoreRollBtnPos, ns.ClearRollBtnPos = StorePos, ClearPos
 ns.ROLL_BUTTONS_W, ns.ROLL_BUTTONS_PREVIEW_H = PROMPT_W, PREVIEW_H
-ns.RollButtonsWidth = SavedWidth -- the width the window takes, for a layout editor's mover
-ns.ROLL_BUTTONS_ROW_H = ROW_H -- one item's height, for the setup guide's preview box
+ns.RollButtonsWidth = SavedWidth
+ns.ROLL_BUTTONS_ROW_H = ROW_H
 ns.EnsureLootToast, ns.LootToastPreview, ns.PlaceLootToast = EnsureToast, ToastPreview, PlaceToast
 ns.StoreToastPos, ns.ClearToastPos = StoreToastPos, ClearToastPos
 ns.LOOT_TOAST_W, ns.LOOT_TOAST_H = TOAST_W, TOAST_H

@@ -171,9 +171,9 @@ local function HandleSlash(input)
             SummaryCall(ns.RollWindow.Toggle)
         end
     elseif cmd == "demo" then
-        local arg = (input or ""):match("^%s*%S+%s+(.-)%s*$") -- e.g. "legendary win"
+        local arg = (input or ""):match("^%s*%S+%s+(.-)%s*$")
         if ns.LootFrames and ns.LootFrames.Demo then
-            SummaryCall(ns.LootFrames.Demo, arg) -- the roll buttons bar too, with that quality when one is named
+            SummaryCall(ns.LootFrames.Demo, arg)
         end
         SummaryCall(ns.RollWindow.Demo, arg)
     elseif cmd == "price" then
