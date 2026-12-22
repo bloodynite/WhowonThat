@@ -505,11 +505,37 @@ function Follow.Later()
     end)
 end
 
+local function SettleNow(d)
+    if d.instant then
+        return
+    end
+    d.instant = true
+    for _, p in ipairs(d.list) do
+        if p.roll then
+            p.shown = true
+        end
+        if p.tieRolls then
+            p.tieShown = #p.tieRolls
+        end
+    end
+    d.leader = Leader(d)
+    if d.suspenseOn then
+        Rarity.SuspenseOn(d, false)
+    end
+end
+
 local function Settle(d, p)
     if d.retired then
         return
     end
     p.shown = true
+    if d.instant then
+        d.leader = Leader(d)
+        if d == current and RW.Win() then
+            RenderRoll()
+        end
+        return
+    end
     local leader = Leader(d)
     local before = d.leader
     local newLeader = leader == p and before ~= nil and before ~= p
@@ -638,6 +664,12 @@ function Tie.Settle(d, p, level)
     end
     p.tieShown = math.max(p.tieShown or 0, level)
     d.leader = Leader(d)
+    if d.instant then
+        if d == current and RW.Win() then
+            RenderRoll()
+        end
+        return
+    end
     local win = RW.Win()
     if d == current and win then
         RenderRoll()
@@ -674,7 +706,7 @@ function Tie.Schedule(d)
                 d.lastLanding = math.max(d.lastLanding or 0, t + Tie.SPIN)
                 local landed = level
                 After(t - now, function()
-                    if d == current and not d.retired then
+                    if d == current and not d.retired and not d.instant then
                         RenderRoll() -- the number before it moves left of the box ("55 » 40 »")
                         StartAnimating()
                     end
@@ -697,6 +729,9 @@ function Tie.Schedule(d)
 end
 
 local function Present(d)
+    if d.done then
+        SettleNow(d)
+    end
     ScheduleReveals(d)
     Tie.Schedule(d)
     if d.done and not d.celebrateAt then

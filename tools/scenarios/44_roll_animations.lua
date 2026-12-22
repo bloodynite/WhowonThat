@@ -86,7 +86,7 @@ return {
         t.eq(#me.errors, 0)
     end },
 
-    { "queued reels spin immediately without freezing on ? and redraws keep them spinning", function(w, t)
+    { "a decided roll shows every number at once, none left spinning", function(w, t)
         local list = party(w, 4)
         local me = list[1]
         w:encounter(1, "Glubtok")
@@ -94,97 +94,76 @@ return {
             :roll("Monra", "need", 12):roll("Brakk", "need", 98)
             :roll("Seluna", "need", 55):roll("Rax", "need", 73)
             :finish("Brakk")
-        frames(w, me, 4) -- 0.20s: all 4 are spinning, none has landed yet
+        frames(w, me, 4)
         local r = rowsByName(me)
-        for _, name in ipairs({ "Monra", "Brakk", "Seluna", "Rax" }) do
+        for name, roll in pairs({ Monra = 12, Brakk = 98, Seluna = 55, Rax = 73 }) do
             local row = r[name]
             t.ok(row ~= nil, name .. " row visible")
-            t.ok(tonumber(row.num:GetText()) ~= nil, name .. " shows spinning number, not '?'")
-            t.ok(not row.fill:IsShown(), name .. " shows no bar while spinning")
+            t.eq(tonumber(row.num:GetText()), roll, name .. " shows its number at once")
+            t.ok(row.fill:IsShown(), name .. " shows its bar: the number has landed")
         end
-        -- calling RenderRoll mid-spin must not flash '?' or draw a bar
         me.ns.RW.RenderRoll()
-        for _, name in ipairs({ "Monra", "Brakk", "Seluna", "Rax" }) do
+        for name, roll in pairs({ Monra = 12, Brakk = 98, Seluna = 55, Rax = 73 }) do
             local row = r[name]
-            t.ok(tonumber(row.num:GetText()) ~= nil, name .. " stays numeric after RenderRoll")
-            t.ok(not row.fill:IsShown(), name .. " still has no bar after RenderRoll")
+            t.eq(tonumber(row.num:GetText()), roll, name .. " stays numeric after RenderRoll")
+            t.ok(row.fill:IsShown(), name .. " stays landed after RenderRoll")
         end
         frames(w, me, 100)
         t.has(World.screen(me), "Brakk wins!")
         t.eq(#me.errors, 0)
     end },
 
-    { "off-spec Need lands before main-spec showdown and solo Need skips suspense", function(w, t)
+    { "a decided roll has no suspense and puts main-spec Need above off-spec Need", function(w, t)
         local list = party(w, 3)
         local me = list[1]
         w:encounter(1, "Glubtok")
-        -- Solo main-spec Need vs one off-spec Need: quick reveal without suspense
-        local d1 = w:drop(1, item(41, "Caster Ring", "a335ee"))
+        w:drop(1, item(41, "Caster Ring", "a335ee"))
             :roll("Monra", "need", 70):roll("Brakk", "needos", 95):roll("Seluna", "pass"):finish("Monra")
         local sawSuspense = false
         stepCheck(w, me, 40, function()
             local cur = me.ns.RW.current
             if cur and cur.suspenseOn then sawSuspense = true end
         end)
-        t.ok(not sawSuspense, "no suspense when only one player rolled main-spec Need")
+        t.ok(not sawSuspense, "no suspense on a decided roll")
         t.has(World.screen(me), "You won it!")
         w:advance(15)
 
-        -- Two main-spec Needs + one off-spec Need: off-spec settles first
         w:drop(1, item(42, "Caster Belt", "a335ee"))
             :roll("Monra", "need", 85):roll("Seluna", "need", 40):roll("Brakk", "needos", 99)
             :finish("Monra")
-        local settled = {}
-        local seen = {}
-        stepCheck(w, me, 80, function()
-            local cur = me.ns.RW.current
-            if cur then
-                for _, p in ipairs(cur.list) do
-                    if p.shown and not seen[p.short] then
-                        seen[p.short] = true
-                        settled[#settled + 1] = p.short
-                    end
-                end
-            end
-        end)
-        t.eq(settled[1], "Brakk", "off-spec Need settles before the main-spec contenders")
+        frames(w, me, 4)
+        local order = {}
+        for name, row in pairs(rowsByName(me)) do
+            order[#order + 1] = { name = name, y = row.y }
+        end
+        table.sort(order, function(a, b) return a.y < b.y end)
+        t.eq(order[1].name, "Monra", "main-spec Need on top")
+        t.eq(order[2].name, "Seluna", "then the other main-spec Need")
+        t.eq(order[3].name, "Brakk", "off-spec Need below both")
         t.eq(#me.errors, 0)
     end },
 
-    { "suspense waits for earlier reels to land, dims settled rows, and fades the border cleanly", function(w, t)
+    { "a decided roll shows no suspense: every row landed, the border glows into the finale and fades", function(w, t)
         local list = party(w, 3)
         local me = list[1]
         w:encounter(1, "Glubtok")
         w:drop(1, item(40, "Shiny Epic", "a335ee"))
             :roll("Monra", "need", 60):roll("Brakk", "need", 90):roll("Seluna", "need", 30)
             :finish("Brakk")
-        frames(w, me, 1) -- FlushDrops coalesces on next frame
+        frames(w, me, 1)
         local win = me.env.WhoWonThatRollWindow
         local cur = me.ns.RW.current
         t.ok(cur ~= nil, "drop is active")
-        -- At 0.85s: first reel landed (0.70s), second reel is STILL spinning (lands at 1.08s) -> no suspense yet
         frames(w, me, 16)
-        t.ok(not cur.suspenseOn, "no suspense while reel #2 is still spinning")
-        -- At 1.25s: reels 1 and 2 have landed, reel 3 is in solo suspense
-        frames(w, me, 8)
-        t.ok(cur.suspenseOn == true, "suspense active once only the final reel remains")
-        t.ok(win.edge[1]:IsShown(), "quality border glows during epic suspense")
-        local dimmed, bright = 0, 0
+        t.ok(not cur.suspenseOn, "no suspense on a decided roll")
         for _, p in ipairs(cur.list) do
-            if p.shown and p.row:GetAlpha() < 0.8 then dimmed = dimmed + 1 end
-            if not p.shown and p.row:GetAlpha() == 1 then bright = bright + 1 end
+            t.ok(p.shown, p.short .. " landed at once")
+            t.eq(p.row:GetAlpha(), 1, p.short .. " stays at full brightness")
         end
-        t.eq(dimmed, 2, "settled rows dim during suspense")
-        t.eq(bright, 1, "spinning suspense row stays full brightness")
-        -- Finish spin + celebrate -> rows un-dim, border stays lit briefly then fades away cleanly
-        frames(w, me, 50)
-        t.ok(not cur.suspenseOn, "suspense ends when final reel lands")
+        frames(w, me, 60)
         t.ok(cur.celebrated == true, "drop celebrated")
-        for _, p in ipairs(cur.list) do
-            t.eq(p.row:GetAlpha(), 1, p.short .. " restored to full alpha after suspense")
-        end
         t.ok(win.edge[1]:IsShown(), "border stays glowing into celebration")
-        frames(w, me, 70) -- +3.5s: border fades out smoothly
+        frames(w, me, 70)
         t.ok(not win.edge[1]:IsShown(), "border fades away after finale")
         t.eq(#me.errors, 0)
     end },
