@@ -1810,16 +1810,22 @@ local function Tick(self, elapsed)
             local row = p.row
             if row and row:IsShown() then
                 if row.y ~= row.ty then
-                    busy = true
-                    local rising = row.ty < row.y
-                    row.y = row.y + (row.ty - row.y) * math.min(1, elapsed * 14)
-                    if math.abs(row.ty - row.y) < 0.5 then
+                    if d.done then
                         row.y = row.ty
                         row:SetFrameLevel(baseLevel + 1)
+                        PlaceRow(row)
                     else
-                        row:SetFrameLevel(baseLevel + (rising and 4 or 1))
+                        busy = true
+                        local rising = row.ty < row.y
+                        row.y = row.y + (row.ty - row.y) * math.min(1, elapsed * 14)
+                        if math.abs(row.ty - row.y) < 0.5 then
+                            row.y = row.ty
+                            row:SetFrameLevel(baseLevel + 1)
+                        else
+                            row:SetFrameLevel(baseLevel + (rising and 4 or 1))
+                        end
+                        PlaceRow(row)
                     end
-                    PlaceRow(row)
                 end
                 if p.revealAt and not p.shown then
                     busy = true
