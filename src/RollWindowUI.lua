@@ -1484,26 +1484,11 @@ function RenderRoll()
     local lineA = look.quality >= 2 and 0.9 or 0.45
     rp.topL:SetColorTexture(look.r, look.g, look.b, lineA)
     rp.topR:SetColorTexture(look.r, look.g, look.b, lineA)
-    local order = d.done and d.finalOrder or {}
-    if not order[1] then
-        for i, p in ipairs(d.list) do
-            order[i] = p
-        end
-        table.sort(order, d.done and RW.FinalOrder or RW.DisplayOrder)
-        if d.done then
-            d.finalOrder = order
-        end
-    elseif d.done then
-        local seen = {}
-        for _, p in ipairs(order) do
-            seen[p] = true
-        end
-        for _, p in ipairs(d.list) do
-            if not seen[p] then
-                order[#order + 1] = p
-            end
-        end
+    local order = {}
+    for i, p in ipairs(d.list) do
+        order[i] = p
     end
+    table.sort(order, d.done and RW.FinalOrder or RW.DisplayOrder)
     local leader = RW.Leader(d)
     -- Cap at MAX_ROLL_ROWS (12), or fewer if the screen at this scale cannot fit that many.
     local fit = math.huge
