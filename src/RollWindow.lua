@@ -250,6 +250,17 @@ local function DisplayOrder(a, b)
     return a.order < b.order
 end
 
+local function FinalOrder(a, b)
+    local ra, rb = Rolls(a), Rolls(b)
+    if ra ~= rb then
+        return ra
+    end
+    if ra then
+        return Better(a, b)
+    end
+    return DisplayOrder(a, b)
+end
+
 -- A player who chose Need or Greed but whose number the game has not given yet: the reel already spins (dimmed),
 -- so the roll is under way from the first pick instead of waiting for the end.
 function Early.IdleSpin(p, d)
@@ -265,6 +276,7 @@ RW.Rolls = Rolls
 RW.Better = Better
 RW.Leader = Leader
 RW.DisplayOrder = DisplayOrder
+RW.FinalOrder = FinalOrder
 RW.IdleSpin = Early.IdleSpin
 RW.TieTied = Tie.Tied
 RW.TiePending = Tie.Pending

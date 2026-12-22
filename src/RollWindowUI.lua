@@ -1488,7 +1488,7 @@ function RenderRoll()
     for i, p in ipairs(d.list) do
         order[i] = p
     end
-    table.sort(order, RW.DisplayOrder)
+    table.sort(order, d.done and RW.FinalOrder or RW.DisplayOrder)
     local leader = RW.Leader(d)
     -- Cap at MAX_ROLL_ROWS (12), or fewer if the screen at this scale cannot fit that many.
     local fit = math.huge
